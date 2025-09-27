@@ -1,0 +1,226 @@
+==============================
+1) DATABASE COMMANDS
+==============================
+- Creates a new database named "college"
+CREATE DATABASE college;
+
+- Creates DB only if it does not already exist
+CREATE DATABASE IF NOT EXISTS college;
+
+- Switch to/use the college database
+USE college;
+
+- Lists all existing databases
+SHOW DATABASES;
+
+- Deletes a database permanently
+DROP DATABASE db_name;
+
+- Deletes database only if it exists
+DROP DATABASE IF EXISTS db_name;
+
+==============================
+2) TABLE COMMANDS
+==============================
+- Creates a student table with 3 columns
+CREATE TABLE student (
+  rollno INT PRIMARY KEY,      -- Unique identifier
+  name VARCHAR(50),            -- Student name
+  age INT NOT NULL             -- Age (cannot be NULL)
+);
+
+- Deletes the student table
+DROP TABLE student;
+
+- Lists all tables in the current database
+SHOW TABLES;
+
+==============================
+3) INSERT COMMAND
+==============================
+- Inserts 3 rows into student table
+INSERT INTO student (rollno, name) 
+VALUES (1, 'Vicky'), (2, 'Alok'), (3, 'Vijay');
+
+==============================
+4) SELECT COMMANDS
+==============================
+- Shows all records in the table
+SELECT * FROM student;
+
+- Shows only the first 3 records
+SELECT * FROM student LIMIT 3;
+
+- Orders all records alphabetically by name
+SELECT * FROM student ORDER BY name ASC;
+
+- Selects students with marks between 80 and 90
+SELECT * FROM student WHERE marks BETWEEN 80 AND 90;
+
+- Selects students from Mumbai or Delhi
+SELECT * FROM student WHERE city IN ('Mumbai','Delhi');
+
+- Selects students not from those cities
+SELECT * FROM student WHERE city NOT IN ('Mumbai','Delhi');
+
+- Shows name and marks of students scoring > 60
+SELECT name, marks FROM student WHERE marks > 60;
+
+- Shows unique city names (no duplicates)
+SELECT DISTINCT city FROM student;
+
+==============================
+5) GROUPING & AGGREGATION
+==============================
+- Count of students per city
+SELECT city, COUNT(rollno) FROM student GROUP BY city;
+
+- Count students by grade
+SELECT grade, COUNT(rollno) FROM student GROUP BY grade ORDER BY grade;
+
+- Cities where at least one student scored > 90
+SELECT city, COUNT(rollno) 
+FROM student GROUP BY city HAVING MAX(marks) > 90;
+
+- Highest marks
+SELECT MAX(marks) FROM student;
+
+- Lowest marks
+SELECT MIN(marks) FROM student;
+
+- Total marks
+SELECT SUM(marks) FROM student;
+
+- Average marks
+SELECT AVG(marks) FROM student;
+
+- Number of students
+SELECT COUNT(*) FROM student;
+
+==============================
+6) CONSTRAINTS
+==============================
+PRIMARY KEY   - Uniquely identifies each row (only one per table, cannot be NULL).  
+FOREIGN KEY   - Refers to a primary key in another table (can be multiple, allow NULL/duplicate).  
+UNIQUE        - Ensures all values in a column are unique.  
+DEFAULT       - Assigns a default value if none is provided.  
+CHECK         - Ensures values meet a condition.  
+
+- Example with constraints
+CREATE TABLE customer (
+  id INT PRIMARY KEY,
+  cust_id INT,
+  age INT CHECK (age >= 18),
+  city VARCHAR(50) DEFAULT 'Delhi',
+  FOREIGN KEY (cust_id) REFERENCES customer(id)
+);
+
+==============================
+7) QUERY EXECUTION ORDER
+==============================
+1. SELECT  
+2. FROM  
+3. WHERE   - filters rows  
+4. GROUP BY - groups rows  
+5. HAVING  - filters groups  
+6. ORDER BY - sorts results  
+
+- Example
+SELECT name, marks 
+FROM student 
+WHERE marks > 50
+GROUP BY city
+HAVING AVG(marks) > 60
+ORDER BY marks DESC;
+
+==============================
+8) UPDATE & DELETE
+==============================
+- Disable safe mode for updates/deletes
+SET SQL_SAFE_UPDATES = 0;
+
+- Change grade A++ to A
+UPDATE student SET grade = 'A' WHERE grade = 'A++';
+
+- Increase marks of all students by 1
+UPDATE student SET marks = marks + 1;
+
+- Remove students scoring below 30
+DELETE FROM student WHERE marks < 30;
+
+==============================
+9) ALTER TABLE
+==============================
+- Add a new column
+ALTER TABLE student ADD COLUMN grade VARCHAR(5);
+
+- Remove the "age" column
+ALTER TABLE student DROP COLUMN age;
+
+- Rename table
+ALTER TABLE student RENAME TO student1;
+
+- Rename column and change datatype
+ALTER TABLE student CHANGE COLUMN old_name new_name VARCHAR(50);
+
+- Change datatype and constraint
+ALTER TABLE student MODIFY marks INT NOT NULL;
+
+- Delete all data but keep structure
+TRUNCATE TABLE student1;
+
+==============================
+10) JOINS
+==============================
+- Inner join: matching rows only
+SELECT * FROM student s INNER JOIN course c ON s.id = c.id;
+
+- Left join: all from student
+SELECT * FROM student s LEFT JOIN course c ON s.id = c.id;
+
+- Right join: all from course
+SELECT * FROM student s RIGHT JOIN course c ON s.id = c.id;
+
+- Full join using UNION
+SELECT * FROM student s LEFT JOIN course c ON s.id = c.id
+UNION
+SELECT * FROM student s RIGHT JOIN course c ON s.id = c.id;
+
+- Left exclusive join (only in student, not in course)
+SELECT * FROM student s LEFT JOIN course c ON s.id = c.id WHERE c.id IS NULL;
+
+- Right exclusive join (only in course, not in student)
+SELECT * FROM student s RIGHT JOIN course c ON s.id = c.id WHERE s.id IS NULL;
+
+- Self join (employee-manager hierarchy)
+SELECT a.name AS manager_name, b.name AS employee_name
+FROM employee a JOIN employee b ON a.id = b.manager_id;
+
+==============================
+11) UNION
+==============================
+- Combine results, removes duplicates
+SELECT name FROM student
+UNION
+SELECT name FROM course;
+
+==============================
+12) SUBQUERIES
+==============================
+- Students above average marks
+SELECT name, marks FROM student 
+WHERE marks > (SELECT AVG(marks) FROM student);
+
+- Students with even marks
+SELECT name, marks FROM student 
+WHERE marks IN (SELECT marks FROM student WHERE marks % 2 = 0);
+
+- Max marks among Delhi students
+SELECT MAX(marks) FROM (SELECT * FROM student WHERE city = 'Delhi') AS temp;
+
+==============================
+13) VIEWS
+==============================
+- Create a virtual table (view) for marks & name
+CREATE VIEW view1 AS 
+SELECT marks, name FROM student;
